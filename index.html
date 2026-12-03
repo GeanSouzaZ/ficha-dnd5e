@@ -8792,7 +8792,18 @@
 
         // Instalação no celular e funcionamento sem internet (só quando aberto por um site https)
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(() => {});
+            });
+            // Quando uma versão nova é instalada, recarrega a página uma vez para mostrá-la
+            let swReloaded = false;
+            const hadController = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadController || swReloaded) return;
+                swReloaded = true;
+                persistActiveSheet?.();
+                location.reload();
+            });
         }
     </script>
 </body>
