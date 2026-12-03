@@ -1,6 +1,6 @@
 // Guarda a ficha no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem a atualização.
-const CACHE = 'ficha-dnd5e-202612030128';
+const CACHE = 'ficha-dnd5e-202612031425';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

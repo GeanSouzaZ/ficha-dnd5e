@@ -567,6 +567,9 @@
   .w-full {
     width: 100%;
   }
+  .w-px {
+    width: 1px;
+  }
   .max-w-3xl {
     max-width: var(--container-3xl);
   }
@@ -590,6 +593,9 @@
   }
   .min-w-0 {
     min-width: 0px;
+  }
+  .min-w-28 {
+    min-width: calc(var(--spacing) * 28);
   }
   .min-w-32 {
     min-width: calc(var(--spacing) * 32);
@@ -618,6 +624,9 @@
   }
   .resize {
     resize: both;
+  }
+  .scroll-mt-4 {
+    scroll-margin-top: calc(var(--spacing) * 4);
   }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -800,6 +809,12 @@
       border-color: color-mix(in oklab, var(--color-amber-500) 30%, transparent);
     }
   }
+  .border-amber-500\/40 {
+    border-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-amber-500) 40%, transparent);
+    }
+  }
   .border-black\/20 {
     border-color: color-mix(in srgb, #000 20%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -918,6 +933,12 @@
     background-color: color-mix(in srgb, oklch(76.9% 0.188 70.08) 25%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-amber-500) 25%, transparent);
+    }
+  }
+  .bg-black\/10 {
+    background-color: color-mix(in srgb, #000 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 10%, transparent);
     }
   }
   .bg-black\/30 {
@@ -1275,6 +1296,9 @@
   }
   .pr-3 {
     padding-right: calc(var(--spacing) * 3);
+  }
+  .pb-1 {
+    padding-bottom: var(--spacing);
   }
   .pb-1\.5 {
     padding-bottom: calc(var(--spacing) * 1.5);
@@ -1645,6 +1669,14 @@
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-amber-500\/25:hover {
         background-color: color-mix(in oklab, var(--color-amber-500) 25%, transparent);
+      }
+    }
+    .hover\:bg-black\/5:hover {
+      background-color: color-mix(in srgb, #000 5%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-black\/5:hover {
+        background-color: color-mix(in oklab, var(--color-black) 5%, transparent);
       }
     }
     .hover\:bg-black\/70:hover {
@@ -3055,6 +3087,10 @@
                         </div>
                         <span id="xp-next-level-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-sec">Nv 5 • Prof +3</span>
                     </div>
+                    <!-- Resumo de CDs e passivas (Resumo do celular) -->
+                    <div class="mobile-only mt-2">
+                        <div id="dc-summary-side" class="grid grid-cols-3 gap-1.5"></div>
+                    </div>
                 </div>
 
                 <!-- Retrato do Personagem (Retângulo Grande Compacto) -->
@@ -3259,11 +3295,8 @@
                         </button>
                     </div>
 
-                    <div class="text-xs font-semibold text-sec flex items-center gap-1.5 theme-card px-3 py-1 rounded-xl">
-                        <i data-lucide="eye" class="w-3.5 h-3.5 accent-text"></i>
-                        <span>Percepção Passiva:</span>
-                        <strong id="passive-perception-val" class="font-mono text-sm">14</strong>
-                    </div>
+                    <!-- Resumo de CDs e passivas (primeira tela) -->
+                    <div id="dc-summary-strip" class="hidden lg:flex items-center gap-0.5 theme-card px-1.5 py-0.5 rounded-xl" title="CDs e sentidos passivos — clique para ver detalhes"></div>
                 </div>
 
                 <!-- ÁREA DE CONTEÚDO COM SCROLL INTERNO INDEPENDENTE -->
@@ -3299,9 +3332,12 @@
                                             <i data-lucide="scroll-text" class="w-4 h-4 accent-text"></i>
                                             Perícias
                                         </h2>
-                                        <p class="text-[10px] text-sec">Proficiência (<strong class="text-amber-400">• / P / 2x</strong>), bônus extra de classe ou edição direta do total</p>
+                                        <p class="text-[10px] text-sec">Botão = proficiência (<strong class="text-amber-400">• / P / 2x</strong>) · campo pequeno = <strong>bônus extra</strong> (itens, talentos) · campo grande = <strong>total</strong></p>
                                     </div>
-                                    <button onclick="toggleNewSkillBox()" class="px-2.5 py-1 rounded-lg theme-subcard hover:opacity-80 text-[11px] font-bold transition">+ Perícia</button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button id="review-skills-btn" onclick="reviewSkills()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-bold">⚠ Revisar perícias</button>
+                                        <button onclick="toggleNewSkillBox()" class="px-2.5 py-1 rounded-lg theme-subcard hover:opacity-80 text-[11px] font-bold transition">+ Perícia</button>
+                                    </div>
                                 </div>
 
                                 <!-- Adicionar Nova Perícia -->
@@ -3514,6 +3550,18 @@
                                 </div>
                             </div>
                         </div>
+                    <!-- CDs, ATAQUE MÁGICO & SENTIDOS PASSIVOS -->
+                        <div id="dc-card" class="theme-card rounded-2xl p-3.5 space-y-3 scroll-mt-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="font-serif text-base font-extrabold flex items-center gap-1.5">
+                                    <i data-lucide="sparkles" class="w-4 h-4 accent-text"></i>
+                                    CDs, Ataque Mágico & Passivas
+                                </h2>
+                                <span class="text-[10px] text-sec">Para fixar um valor, digite por cima; ↺ volta ao automático</span>
+                            </div>
+                            <div id="dc-card-body" class="space-y-3"></div>
+                        </div>
+
                     </div>
 
                     <!-- ============================================================= -->
@@ -4213,6 +4261,14 @@
             features: [],
             feats: [],
             spellAbility: 'CAR',
+            spellDcBonus: 0,
+            spellAtkBonus: 0,
+            dcs: [],
+            passives: {
+                percepcao: { override: null, bonus: 0 },
+                intuicao: { override: null, bonus: 0 },
+                investigacao: { override: null, bonus: 0 }
+            },
             spellClass: '',
             spellSlots: {
                 1: { total: 0, used: 0 }, 2: { total: 0, used: 0 }, 3: { total: 0, used: 0 },
@@ -4281,6 +4337,12 @@
                 attributes: { ...DEFAULT_STATE.attributes, ...(parsed.attributes || {}) },
                 savingThrowsProf: { ...DEFAULT_STATE.savingThrowsProf, ...(parsed.savingThrowsProf || {}) },
                 spellSlots: { ...DEFAULT_STATE.spellSlots, ...(parsed.spellSlots || {}) },
+                passives: {
+                    percepcao: { ...DEFAULT_STATE.passives.percepcao, ...(parsed.passives?.percepcao || {}) },
+                    intuicao: { ...DEFAULT_STATE.passives.intuicao, ...(parsed.passives?.intuicao || {}) },
+                    investigacao: { ...DEFAULT_STATE.passives.investigacao, ...(parsed.passives?.investigacao || {}) }
+                },
+                dcs: Array.isArray(parsed.dcs) ? parsed.dcs : [],
                 companions: Array.isArray(parsed.companions) ? parsed.companions : [],
                 theme: migrateTheme(parsed.theme)
             };
@@ -4610,12 +4672,15 @@
             toast.className = `pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
             toast.textContent = message;
             container.appendChild(toast);
+            // mensagens longas ficam mais tempo na tela; clique para fechar
+            const duration = Math.min(12000, Math.max(3000, message.length * 55));
+            toast.onclick = () => toast.remove();
 
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(8px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, duration);
         }
 
         function openConfirmModal(title, message, onConfirm) {
@@ -5217,9 +5282,36 @@
         }
 
         function updatePassivePerception() {
-            const percSkill = sheetState.skills.find(s => s.id === 'percepcao');
-            const percBonus = percSkill ? getSkillComputedBonus(percSkill) : calcMod(sheetState.attributes.SAB ?? 10);
-            document.getElementById('passive-perception-val').textContent = 10 + percBonus;
+            renderDCs();
+            updateReviewSkillsButton();
+        }
+
+        // Bônus extra "suspeito": alto demais para um bônus de item/talento — provavelmente o total digitado no campo errado
+        function isSuspiciousSkill(skill) {
+            const extra = Number(skill.extraBonus) || 0;
+            const manual = skill.manualTotal !== null && skill.manualTotal !== undefined && skill.manualTotal !== '';
+            return !manual && Math.abs(extra) >= 3;
+        }
+
+        function updateReviewSkillsButton() {
+            const btn = document.getElementById('review-skills-btn');
+            if (btn) btn.classList.toggle('hidden', !sheetState.skills.some(isSuspiciousSkill));
+        }
+
+        function reviewSkills() {
+            const list = sheetState.skills.filter(isSuspiciousSkill);
+            if (!list.length) { showToast('Nenhuma perícia com bônus extra suspeito.', 'info'); return; }
+            const lines = list.map(sk => `${sk.name}: hoje ${formatMod(getSkillComputedBonus(sk))} (extra ${formatMod(Number(sk.extraBonus) || 0)}) → ficaria ${formatMod(getSkillComputedBonus({ ...sk, extraBonus: 0 }))}`).join(' · ');
+            openConfirmModal(
+                'Zerar bônus extras suspeitos?',
+                `Estas perícias têm um bônus extra alto — normalmente é o total digitado no campo de “extra”, e o valor acaba contado duas vezes. ${lines}. Se algum bônus for real (item, talento), ajuste depois no campo pequeno.`,
+                () => {
+                    list.forEach(sk => { sk.extraBonus = 0; });
+                    renderSkills();
+                    saveState();
+                    showToast('Bônus extras zerados. Confira os totais.', 'success');
+                }
+            );
         }
 
         function renderSkills() {
@@ -5231,6 +5323,9 @@
                 const isManual = skill.manualTotal !== null && skill.manualTotal !== undefined && skill.manualTotal !== '';
                 const profLevel = Number(skill.profLevel) || 0;
                 const extraBonus = Number(skill.extraBonus) || 0;
+                const suspicious = isSuspiciousSkill(skill);
+                const attrModNow = calcMod(sheetState.attributes[skill.attr] ?? 10);
+                const profNow = Number(sheetState.profBonus) || 0;
 
                 const profBadgeText = profLevel === 2 ? '2x' : profLevel === 1 ? 'P' : '•';
                 const profBadgeClass = profLevel === 2
@@ -5252,10 +5347,10 @@
 
                     <div class="flex items-center gap-1 shrink-0">
                         <!-- Campo Bônus Extra de Classe / Item -->
-                        <input type="number" value="${extraBonus !== 0 ? extraBonus : ''}" placeholder="+0" onchange="setSkillExtraBonus(${idx}, this.value)" title="Bônus extra específico (ex: +2 de habilidade de classe)" class="w-9 theme-input rounded-md py-0.5 text-center font-mono text-[10px] text-sec">
+                        <input type="number" value="${extraBonus !== 0 ? extraBonus : ''}" placeholder="ext" onchange="setSkillExtraBonus(${idx}, this.value)" title="${suspicious ? '⚠ Bônus extra alto — confira se não é o total digitado aqui por engano. ' : ''}Bônus EXTRA (itens, talentos, habilidades). Não coloque o total aqui." class="w-9 theme-input rounded-md py-0.5 text-center font-mono text-[10px] ${suspicious ? 'border-amber-500 text-amber-400 font-bold' : 'text-sec'}">
                         
                         <!-- Campo Total Editável Diretamente -->
-                        <input type="number" value="${bonus}" onchange="setManualSkillTotal(${idx}, this.value)" title="${isManual ? 'Total editado manualmente (clique ↺ para recalcular)' : 'Total final (digite para sobrescrever livremente)'}" class="w-10 theme-input ${isManual ? 'border-amber-500 text-amber-400' : ''} rounded-md py-0.5 text-center font-mono font-extrabold text-xs">
+                        <input type="number" value="${bonus}" onchange="setManualSkillTotal(${idx}, this.value)" title="${isManual ? 'Total editado manualmente (clique ↺ para recalcular)' : `Total = ${skill.attr} ${formatMod(attrModNow)} + Prof ${formatMod(profNow * profLevel)}${extraBonus ? ` + extra ${formatMod(extraBonus)}` : ''} = ${formatMod(bonus)} (digite para sobrescrever)`}" class="w-10 theme-input ${isManual ? 'border-amber-500 text-amber-400' : ''} rounded-md py-0.5 text-center font-mono font-extrabold text-xs">
                         
                         ${isManual ? `<button onclick="clearManualSkillTotal(${idx})" title="Voltar ao cálculo automático" class="text-[10px] text-amber-400 font-bold px-0.5">↺</button>` : ''}
                     </div>
@@ -5895,11 +5990,7 @@
         }
 
         function updateSpellStatsDisplay() {
-            const ability = sheetState.spellAbility || 'CAR';
-            const mod = calcMod(sheetState.attributes[ability] ?? 10);
-            const prof = Number(sheetState.profBonus) || 0;
-            document.getElementById('spell-dc-display').textContent = 8 + prof + mod;
-            document.getElementById('spell-atk-display').textContent = formatMod(prof + mod);
+            renderDCs();
         }
 
         function toggleAddSpellForm() {
@@ -6211,6 +6302,8 @@
             renderInteractiveSpellSlots();
             renderSpellCircles();
             renderCompanions();
+            renderDCs();
+            updateReviewSkillsButton();
             loadCampaignTitle();
             if (!document.body.classList.contains('master-mode') && !document.body.classList.contains('bestiary-mode')) {
                 switchMainSection(lastSheetSection || 'combat');
@@ -6344,6 +6437,7 @@
 
             const st = structuredClone(DEFAULT_STATE);
             st.theme = structuredClone(sheetState.theme);
+            const importNotes = [];
 
             // Identidade
             st.charName = cleanShort(t('CharacterName') || t('CharacterName 2'));
@@ -6375,9 +6469,15 @@
             // Atributos e resistências
             PDF_ATTR_MAP.forEach(([key, scoreF, modF, saveF, saveChk]) => {
                 let score = num(t(scoreF));
+                const other = num(t(modF));
+                // Alguns modelos em português trocam os campos (valor no campo do modificador e vice-versa)
+                const looksLikeMod = v => v !== null && v >= -5 && v <= 5;
+                if (looksLikeMod(score) && other !== null && other >= 6) {
+                    score = other;
+                    importNotes.push('atributos');
+                }
                 if (score === null) {
-                    const m = num(t(modF));
-                    score = m !== null ? 10 + 2 * m : 10;
+                    score = other !== null && looksLikeMod(other) ? 10 + 2 * other : (other ?? 10);
                 }
                 st.attributes[key] = Math.max(1, Math.min(30, Math.round(score)));
                 st.savingThrowsProf[key] = chk(saveChk);
@@ -6393,6 +6493,7 @@
                 if (total !== null) {
                     if (lvlProf === 1 && total === attrMod + 2 * st.profBonus) lvlProf = 2;
                     sk.extraBonus = total - (attrMod + st.profBonus * lvlProf);
+                    if (sk.extraBonus !== 0) importNotes.push(`${sk.name} (PDF ${total >= 0 ? '+' : ''}${total}, cálculo ${attrMod + st.profBonus * lvlProf >= 0 ? '+' : ''}${attrMod + st.profBonus * lvlProf})`);
                 }
                 sk.profLevel = lvlProf;
             });
@@ -6459,6 +6560,7 @@
             if (/^int/.test(sa)) st.spellAbility = 'INT';
             else if (/^(sab|wis)/.test(sa)) st.spellAbility = 'SAB';
             else if (/^(car|cha)/.test(sa)) st.spellAbility = 'CAR';
+            else st.spellAbility = suggestedSpellAbility(st) || st.spellAbility;
 
             Object.keys(PDF_SPELL_LAYOUT).forEach(c => {
                 const L = PDF_SPELL_LAYOUT[c];
@@ -6478,6 +6580,7 @@
                 });
             });
 
+            st._importNotes = importNotes;
             return st;
         }
 
@@ -6493,6 +6596,8 @@
                 const filled = keys.filter(k => fields[k].value || fields[k].checked).length;
                 if (!filled) throw new Error('A ficha do PDF está em branco: nenhum campo preenchido encontrado.');
                 const newState = mapPdfFieldsToState(fields);
+                const importNotes = newState._importNotes || [];
+                delete newState._importNotes;
                 openConfirmModal(
                     'Importar ficha do PDF?',
                     `Foram encontrados ${filled} campos preenchidos${newState.charName ? ` (${newState.charName})` : ''}. A ficha atual será substituída; exporte um backup JSON antes se quiser guardá-la.`,
@@ -6501,6 +6606,10 @@
                         saveState(true);
                         initAllUI();
                         showToast('Ficha importada do PDF com sucesso!', 'success');
+                        const fixedAttrs = importNotes.includes('atributos');
+                        const skillNotes = importNotes.filter(n => n !== 'atributos');
+                        if (fixedAttrs) showToast('O PDF tinha valor e modificador dos atributos trocados — corrigido automaticamente. Confira os atributos.', 'info');
+                        if (skillNotes.length) showToast(`Perícias onde o PDF não bate com o cálculo (a diferença foi para o “extra”): ${skillNotes.join(', ')}. Confira em Perícias.`, 'error');
                     }
                 );
             } catch (err) {
@@ -7102,6 +7211,22 @@
             mCommit();
         }
 
+        // Linha com CD de magia e passivas das fichas de jogador no encontro
+        function pcDcLine(c) {
+            if (c.kind !== 'pc' || !c.sheetId) return '';
+            const st = getSheetStateById(c.sheetId);
+            if (!st) return '';
+            const sp = spellInfo(st);
+            const pp = passiveInfo(st, 'percepcao').value, pi = passiveInfo(st, 'intuicao').value, pv = passiveInfo(st, 'investigacao').value;
+            return `<div class="flex flex-wrap gap-1 mt-1 pl-6 text-[10px] font-bold">
+                <span class="chip" title="CD de magia (${sp.attr})">CD ${sp.dc}</span>
+                <span class="chip" title="Ataque mágico">Atq ${signed(sp.atk)}</span>
+                <span class="chip" title="Percepção passiva">Perc. ${pp}</span>
+                <span class="chip" title="Intuição passiva">Intu. ${pi}</span>
+                <span class="chip" title="Investigação passiva">Inv. ${pv}</span>
+            </div>`;
+        }
+
         function renderMasterSummary() {
             const all = masterState.combatants;
             const sel = all.filter(c => c.selected);
@@ -7182,6 +7307,7 @@
                         <button onclick="mRemove('${c.id}')" title="Remover" class="px-1.5 py-0.5 rounded theme-card hover:text-red-400 text-xs font-bold">&times;</button>
                     </div>
                     ${c.sub ? `<div class="text-[10px] text-sec mt-0.5 pl-6 truncate">${esc(c.sub)}</div>` : ''}
+                    ${pcDcLine(c)}
 
                     <div class="master-extra mt-2 space-y-1.5" style="display:${compact ? 'none' : 'block'}">
                         <div class="grid grid-cols-2 gap-1.5">
@@ -8386,6 +8512,220 @@
             saveState(true);
             switchMainSection('combat');
             showToast(`Ficha resumida de "${name}" criada.`, 'success');
+        }
+
+        // =========================================================================
+        // CDs, ATAQUE MÁGICO E SENTIDOS PASSIVOS
+        // Funções "puras" recebem o estado da ficha, para servir também ao Mestre.
+        // =========================================================================
+        const ATTR_LABELS_SHORT = { FOR: 'FOR', DES: 'DES', CON: 'CON', INT: 'INT', SAB: 'SAB', CAR: 'CAR' };
+        const PASSIVE_KEYS = [
+            ['percepcao', 'Percepção', 'eye'],
+            ['intuicao', 'Intuição', 'heart'],
+            ['investigacao', 'Investigação', 'search']
+        ];
+        const CLASS_SPELL_ABILITY = [
+            [/cl[eé]rig|druid|patrulh|ranger|monge|monk/i, 'SAB'],
+            [/mago|wizard|artífic|artific|guerreiro arcano|eldritch|trapaceiro arcano/i, 'INT'],
+            [/bardo|bard|bruxo|warlock|feiticeir|sorcer|paladin/i, 'CAR']
+        ];
+        const DC_PRESETS = [
+            ['Ki (Monge)', 'SAB'], ['Manobras (FOR)', 'FOR'], ['Manobras (DES)', 'DES'],
+            ['Sopro (Draconato)', 'CON'], ['Canalizar Divindade', 'SAB'], ['Veneno / Habilidade', 'CON']
+        ];
+
+        function modOf(state, attr) { return Math.floor(((Number(state.attributes?.[attr]) || 10) - 10) / 2); }
+        function profOf(state) { return Number(state.profBonus) || 0; }
+
+        function skillBonusOf(state, skillId) {
+            const sk = (state.skills || []).find(s => s.id === skillId);
+            if (!sk) return modOf(state, skillId === 'investigacao' ? 'INT' : 'SAB');
+            if (sk.manualTotal !== null && sk.manualTotal !== undefined && sk.manualTotal !== '') return Number(sk.manualTotal) || 0;
+            return modOf(state, sk.attr) + profOf(state) * (Number(sk.profLevel) || 0) + (Number(sk.extraBonus) || 0);
+        }
+
+        function passiveInfo(state, key) {
+            const p = state.passives?.[key] || {};
+            const auto = 10 + skillBonusOf(state, key) + (Number(p.bonus) || 0);
+            const manual = p.override !== null && p.override !== undefined && p.override !== '';
+            return { value: manual ? Number(p.override) : auto, auto, manual, bonus: Number(p.bonus) || 0 };
+        }
+
+        function suggestedSpellAbility(state) {
+            const cls = `${state.charClass || ''} ${state.spellClass || ''}`;
+            const hit = CLASS_SPELL_ABILITY.find(([re]) => re.test(cls));
+            return hit ? hit[1] : null;
+        }
+
+        function spellInfo(state) {
+            const attr = state.spellAbility || 'CAR';
+            const base = profOf(state) + modOf(state, attr);
+            return {
+                attr,
+                dc: 8 + base + (Number(state.spellDcBonus) || 0),
+                atk: base + (Number(state.spellAtkBonus) || 0)
+            };
+        }
+
+        function customDcValue(state, dc) {
+            return 8 + modOf(state, dc.attr || 'SAB') + (dc.prof === false ? 0 : profOf(state)) + (Number(dc.extra) || 0);
+        }
+
+        // ---------- edição ----------
+        function setPassive(key, field, value) {
+            sheetState.passives = sheetState.passives || {};
+            const p = sheetState.passives[key] = sheetState.passives[key] || { override: null, bonus: 0 };
+            if (field === 'override') p.override = value === '' || value === null ? null : Number(value);
+            else p.bonus = Number(value) || 0;
+            renderDCs();
+            saveState();
+        }
+
+        function setSpellField(field, value) {
+            if (field === 'spellAbility') {
+                sheetState.spellAbility = value;
+                const sel = document.querySelector('[data-field="spellAbility"]');
+                if (sel) sel.value = value;
+            } else {
+                sheetState[field] = Number(value) || 0;
+            }
+            renderDCs();
+            saveState();
+        }
+
+        function addCustomDc(name, attr) {
+            sheetState.dcs = Array.isArray(sheetState.dcs) ? sheetState.dcs : [];
+            sheetState.dcs.push({ id: `dc_${Date.now().toString(36)}`, name: name || 'Nova CD', attr: attr || 'SAB', prof: true, extra: 0 });
+            renderDCs();
+            saveState();
+        }
+        function updateCustomDc(id, field, value) {
+            const dc = (sheetState.dcs || []).find(d => d.id === id);
+            if (!dc) return;
+            if (field === 'prof') dc.prof = !!value;
+            else if (field === 'extra') dc.extra = Number(value) || 0;
+            else dc[field] = String(value).trim() || dc[field];
+            renderDCs();
+            saveState();
+        }
+        function removeCustomDc(id) {
+            sheetState.dcs = (sheetState.dcs || []).filter(d => d.id !== id);
+            renderDCs();
+            saveState();
+        }
+
+        function goToDcCard() {
+            if (typeof mobilePane !== 'undefined') mobilePane = 'sheet';
+            switchMainSection('combat');
+            setTimeout(() => document.getElementById('dc-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+
+        // ---------- renderização ----------
+        function dcSummaryItems(state) {
+            const sp = spellInfo(state);
+            const items = [
+                { label: 'CD Magia', value: sp.dc, title: `8 + Prof ${signed(profOf(state))} + ${sp.attr} ${signed(modOf(state, sp.attr))}${state.spellDcBonus ? ` + bônus ${signed(state.spellDcBonus)}` : ''}` },
+                { label: 'Atq. Mágico', value: signed(sp.atk), title: `Prof ${signed(profOf(state))} + ${sp.attr} ${signed(modOf(state, sp.attr))}${state.spellAtkBonus ? ` + bônus ${signed(state.spellAtkBonus)}` : ''}` },
+                ...PASSIVE_KEYS.map(([key, label]) => {
+                    const p = passiveInfo(state, key);
+                    return { label: `${label.slice(0, 4)}. Passiva`, full: `${label} passiva`, value: p.value, title: p.manual ? `${label} passiva definida manualmente (automático seria ${p.auto})` : `10 + ${label} ${signed(skillBonusOf(state, key))}${p.bonus ? ` + bônus ${signed(p.bonus)}` : ''}`, manual: p.manual }
+                }),
+                ...(state.dcs || []).map(dc => ({ label: `CD ${dc.name}`, value: customDcValue(state, dc), title: `8 + ${dc.attr} ${signed(modOf(state, dc.attr))}${dc.prof === false ? '' : ` + Prof ${signed(profOf(state))}`}${dc.extra ? ` + ${signed(dc.extra)}` : ''}` }))
+            ];
+            return items;
+        }
+
+        function renderDcSummary() {
+            const items = dcSummaryItems(sheetState);
+            const strip = document.getElementById('dc-summary-strip');
+            if (strip) {
+                strip.innerHTML = items.slice(0, 5).map(it => `
+                    <button type="button" onclick="goToDcCard()" title="${esc(it.title)}" class="flex flex-col items-center leading-none px-2 py-1 rounded-lg hover:bg-black/5">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wide text-sec whitespace-nowrap">${esc(it.label)}</span>
+                        <span class="font-serif text-lg font-bold ${it.manual ? 'gold-text' : ''}">${esc(String(it.value))}</span>
+                    </button>`).join('<span class="w-px h-6 bg-black/10"></span>');
+            }
+            const side = document.getElementById('dc-summary-side');
+            if (side) {
+                side.innerHTML = items.map(it => `
+                    <button type="button" onclick="goToDcCard()" title="${esc(it.title)}" class="theme-subcard rounded-lg px-1.5 py-1 text-center min-w-0">
+                        <div class="text-[9px] font-extrabold uppercase text-sec truncate">${esc(it.label)}</div>
+                        <div class="font-serif text-lg font-bold leading-tight ${it.manual ? 'gold-text' : ''}">${esc(String(it.value))}</div>
+                    </button>`).join('');
+            }
+        }
+
+        function renderDCs() {
+            renderDcSummary();
+            // compatibilidade com o Grimório e o indicador antigo
+            const sp = spellInfo(sheetState);
+            const dcEl = document.getElementById('spell-dc-display');
+            if (dcEl) dcEl.textContent = sp.dc;
+            const atkEl = document.getElementById('spell-atk-display');
+            if (atkEl) atkEl.textContent = signed(sp.atk);
+            const ppEl = document.getElementById('passive-perception-val');
+            if (ppEl) ppEl.textContent = passiveInfo(sheetState, 'percepcao').value;
+
+            const box = document.getElementById('dc-card-body');
+            if (!box) return;
+            const suggested = suggestedSpellAbility(sheetState);
+            const attrOptions = sel => ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].map(a => `<option value="${a}" ${a === sel ? 'selected' : ''}>${a} (${signed(modOf(sheetState, a))})</option>`).join('');
+            const passives = PASSIVE_KEYS.map(([key, label, icon]) => {
+                const p = passiveInfo(sheetState, key);
+                return `
+                <div class="theme-subcard rounded-xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sec flex items-center gap-1">${iconSvg(icon, 'w-3 h-3 accent-text')}${label} passiva</span>
+                        ${p.manual ? `<button onclick="setPassive('${key}','override','')" class="text-[10px] font-bold gold-text hover:underline" title="Voltar ao cálculo automático (${p.auto})">↺ auto</button>` : ''}
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <input type="number" value="${p.value}" onchange="setPassive('${key}','override',this.value)" title="Digite para definir manualmente" class="w-16 theme-input rounded-lg py-0.5 text-center font-serif text-2xl font-bold ${p.manual ? 'border-amber-500' : ''}">
+                        <div class="text-[10px] text-sec leading-tight pb-1">${p.manual ? `manual · automático: ${p.auto}` : `10 + perícia ${signed(skillBonusOf(sheetState, key))}${p.bonus ? ` + ${signed(p.bonus)}` : ''}`}</div>
+                    </div>
+                    <label class="flex items-center justify-between text-[10px] text-sec">Bônus (ex.: Observador +5)
+                        <input type="number" value="${p.bonus || ''}" placeholder="0" onchange="setPassive('${key}','bonus',this.value)" class="w-12 theme-input rounded-md py-0.5 text-center text-xs font-bold">
+                    </label>
+                </div>`;
+            }).join('');
+            const customs = (sheetState.dcs || []).map(dc => `
+                <div class="theme-subcard rounded-xl px-2 py-1.5 flex flex-wrap items-center gap-1.5">
+                    <input type="text" value="${esc(dc.name)}" onchange="updateCustomDc('${dc.id}','name',this.value)" class="flex-1 min-w-28 bg-transparent text-xs font-bold focus:outline-none focus:underline" title="Nome">
+                    <select onchange="updateCustomDc('${dc.id}','attr',this.value)" class="theme-input rounded-md px-1 py-0.5 text-[11px] font-bold">${attrOptions(dc.attr)}</select>
+                    <label class="flex items-center gap-1 text-[10px] font-bold text-sec"><input type="checkbox" ${dc.prof === false ? '' : 'checked'} onchange="updateCustomDc('${dc.id}','prof',this.checked)" class="accent-red-700">Prof</label>
+                    <input type="number" value="${dc.extra || ''}" placeholder="+0" onchange="updateCustomDc('${dc.id}','extra',this.value)" title="Bônus extra" class="w-11 theme-input rounded-md py-0.5 text-center text-[11px]">
+                    <span class="font-serif text-xl font-bold w-10 text-center">${customDcValue(sheetState, dc)}</span>
+                    <button onclick="removeCustomDc('${dc.id}')" class="text-xs font-bold text-red-500 px-1" title="Remover">×</button>
+                </div>`).join('');
+            box.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-4 theme-subcard rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sec">Magia</span>
+                            <select onchange="setSpellField('spellAbility', this.value)" class="theme-input rounded-md px-1.5 py-0.5 text-[11px] font-bold" title="Atributo de conjuração">${attrOptions(sp.attr)}</select>
+                        </div>
+                        ${suggested && suggested !== sp.attr ? `<button onclick="setSpellField('spellAbility','${suggested}')" class="w-full text-left text-[11px] font-semibold rounded-lg px-2 py-1 bg-amber-500/15 border border-amber-500/30 text-amber-400">⚠ Pela classe, o comum é usar <b>${suggested}</b>. Toque para trocar.</button>` : ''}
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="theme-card rounded-lg py-1.5"><div class="text-[9px] font-extrabold uppercase text-sec">CD de magia</div><div class="font-serif text-3xl font-bold accent-text leading-none mt-0.5">${sp.dc}</div></div>
+                            <div class="theme-card rounded-lg py-1.5"><div class="text-[9px] font-extrabold uppercase text-sec">Ataque mágico</div><div class="font-serif text-3xl font-bold accent-text leading-none mt-0.5">${signed(sp.atk)}</div></div>
+                        </div>
+                        <div class="text-[10px] text-sec">CD = 8 + Prof ${signed(profOf(sheetState))} + ${sp.attr} ${signed(modOf(sheetState, sp.attr))} · Ataque = Prof + ${sp.attr}</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="text-[10px] text-sec flex items-center justify-between gap-1">Bônus CD <input type="number" value="${sheetState.spellDcBonus || ''}" placeholder="0" onchange="setSpellField('spellDcBonus', this.value)" class="w-11 theme-input rounded-md py-0.5 text-center text-xs font-bold"></label>
+                            <label class="text-[10px] text-sec flex items-center justify-between gap-1">Bônus atq. <input type="number" value="${sheetState.spellAtkBonus || ''}" placeholder="0" onchange="setSpellField('spellAtkBonus', this.value)" class="w-11 theme-input rounded-md py-0.5 text-center text-xs font-bold"></label>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2">${passives}</div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sec">Outras CDs (habilidades de classe, raça, itens)</span>
+                        <div class="flex flex-wrap gap-1">
+                            ${DC_PRESETS.map(([n, a]) => `<button onclick="addCustomDc('${n}','${a}')" class="chip hover:opacity-80">+ ${n}</button>`).join('')}
+                            <button onclick="addCustomDc('Nova CD','SAB')" class="chip on">+ Personalizada</button>
+                        </div>
+                    </div>
+                    ${customs || '<div class="text-[11px] text-mut theme-subcard rounded-lg px-2 py-2 text-center border-dashed">Nenhuma. Use os atalhos acima — a CD é 8 + atributo + proficiência (+ bônus).</div>'}
+                </div>`;
         }
 
         // =========================================================================
